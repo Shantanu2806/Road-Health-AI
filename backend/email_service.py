@@ -28,6 +28,7 @@ CONTRACTOR_EMAIL = os.getenv("CONTRACTOR_EMAIL", "aniketbedwal90@gmail.com")
 EMAIL_ENABLED = os.getenv("EMAIL_ENABLED", "true").lower() in ("true", "1", "yes")
 SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+BACKEND_PUBLIC_URL = os.getenv("BACKEND_PUBLIC_URL", "http://localhost:8000").rstrip("/")
 
 
 def sync_contractor_emails_to_env(db_session=None) -> list:
@@ -227,7 +228,7 @@ def _build_html_email_body(
                 <p style="margin: 0 0 10px; font-size: 13px; color: #1e293b; font-weight: 700;">
                     Official PDF Work Order & Inspection Report Attached
                 </p>
-                <a href="http://localhost:8000/static/reports/report_{analysis_id}.pdf" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);">
+                <a href="{BACKEND_PUBLIC_URL}/static/reports/report_{analysis_id}.pdf" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; text-decoration: none; padding: 10px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);">
                     📄 View / Download Official PDF Report &rarr;
                 </a>
             </div>

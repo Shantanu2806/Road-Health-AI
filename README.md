@@ -236,17 +236,19 @@ Every architectural layer is backed by automated verification suites:
 
 ---
 
-## 👤 Author & License
+## 👥 Contributors & License
 
 <div align="center">
 
-**Shantanu Kaute** — *AI &amp; Full-Stack Developer*
+| Contributor | Role | GitHub |
+| :---: | :--- | :---: |
+| **Shantanu Kaute** | Lead Developer — AI Pipeline, Backend &amp; System Architecture | [![GitHub](https://img.shields.io/badge/Shantanu2806-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Shantanu2806) |
+| **Shyamal Dope** | Project Contributor — Testing, Field Validation &amp; Collaboration | [![GitHub](https://img.shields.io/badge/shyamaldope-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/shyamaldope) |
+
+<br />
 
 <a href="mailto:kauteshantanu80@gmail.com">
   <img src="https://img.shields.io/badge/Email-kauteshantanu80%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
-</a>
-<a href="https://github.com/Shantanu2806">
-  <img src="https://img.shields.io/badge/GitHub-Shantanu2806-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
 </a>
 
 <br /><br />

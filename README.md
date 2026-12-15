@@ -244,6 +244,7 @@ Every architectural layer is backed by automated verification suites:
 | :---: | :--- | :---: |
 | **Shantanu Kaute** | Lead Developer — AI Pipeline, Backend &amp; System Architecture | [![GitHub](https://img.shields.io/badge/Shantanu2806-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Shantanu2806) |
 | **Shyamal Dope** | Project Contributor — Testing, Field Validation &amp; Collaboration | [![GitHub](https://img.shields.io/badge/shyamaldope-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/shyamaldope) |
+| **Tanvi Salagare** | Project Contributor — Testing, Regional Workflow &amp; Collaboration | [![GitHub](https://img.shields.io/badge/TanviSalagare-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/TanviSalagare) |
 
 <br />
 

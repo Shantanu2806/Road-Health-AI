@@ -430,10 +430,12 @@ class TicketStatusHistory(Base):
 
 def run_db_migrations(db_engine):
     """
-    Safely migrates SQLite schema without losing existing analysis records.
-    Adds missing columns to tables if not present.
+    Safely migrates schema without losing existing analysis records.
+    Creates all tables and adds missing columns on SQLite if not present.
     """
     Base.metadata.create_all(bind=db_engine)
+    if db_engine.dialect.name != "sqlite":
+        return
 
     with db_engine.connect() as conn:
         # ─── Analyses table migrations ───

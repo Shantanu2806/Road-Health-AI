@@ -29,6 +29,7 @@ EMAIL_ENABLED = os.getenv("EMAIL_ENABLED", "true").lower() in ("true", "1", "yes
 SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 BACKEND_PUBLIC_URL = os.getenv("BACKEND_PUBLIC_URL", "http://localhost:8000").rstrip("/")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 
 
 def sync_contractor_emails_to_env(db_session=None) -> list:
@@ -1062,7 +1063,7 @@ def send_password_reset_success_sync(email: str, full_name: str, db_session_fact
       </p>
 
       <div style="text-align: center;">
-        <a href="http://localhost:5173/login" class="btn">Sign In to Road Health AI</a>
+        <a href="{FRONTEND_URL}/login" class="btn">Sign In to Road Health AI</a>
       </div>
 
       <div class="warning">
@@ -1079,7 +1080,7 @@ def send_password_reset_success_sync(email: str, full_name: str, db_session_fact
     plain_content = (
         f"Hello {full_name},\n\n"
         f"The password for your Road Health AI account ({email}) has been successfully reset.\n"
-        f"You can now log in at: http://localhost:5173/login\n\n"
+        f"You can now log in at: {FRONTEND_URL}/login\n\n"
         f"If you did not make this change, please contact admin at kauteshantanu80@gmail.com immediately.\n\n"
         f"— Road Health AI Team"
     )
@@ -1305,7 +1306,7 @@ def _generate_ticket_assigned_html(
         </table>
       </div>
       <div style="text-align: center; margin: 30px 0 10px;">
-        <a href="http://localhost:5173/portal/contractor" style="display: inline-block; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);">
+        <a href="{FRONTEND_URL}/contractor/dashboard" style="display: inline-block; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);">
           Access Contractor Dashboard & Start Work &rarr;
         </a>
       </div>
@@ -1342,7 +1343,7 @@ def send_ticket_assigned_email(
         f"Road Classification: {road_importance}\n"
         f"Target Deadline: {deadline or 'Not specified'}\n"
         f"Admin Instructions: {notes or 'None'}\n\n"
-        f"Please log in to your contractor dashboard (http://localhost:5173/portal/contractor) to view details and start work.\n"
+        f"Please log in to your contractor dashboard ({FRONTEND_URL}/contractor/dashboard) to view details and start work.\n"
     )
     html_body = _generate_ticket_assigned_html(
         contractor_name=contractor_name,
@@ -1431,7 +1432,7 @@ def send_ticket_assigned_user_email(
         </table>
       </div>
       <div style="text-align: center; margin: 24px 0 10px;">
-        <a href="http://localhost:5173/tickets" style="display: inline-block; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 600;">
+        <a href="{FRONTEND_URL}/tickets" style="display: inline-block; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 600;">
           View Maintenance Ticket &rarr;
         </a>
       </div>

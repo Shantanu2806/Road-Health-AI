@@ -957,7 +957,7 @@ def _send_contractor_otp_emails_async(contractor_email: str, contractor_name: st
                 f"    OTP Code: {otp}\n\n"
                 f"This OTP is valid for 10 minutes.\n\n"
                 f"Once the admin approves your account, you will be able to log in at:\n"
-                f"http://localhost:5173/login\n\n"
+                f"{FRONTEND_URL.rstrip('/')}/login\n\n"
                 f"— Road Health AI Team"
             )
             with smtplib.SMTP(smtp_server, smtp_port, timeout=20) as srv:
@@ -1013,7 +1013,7 @@ def _send_contractor_approval_email_async(contractor_email: str, contractor_name
             body = (
                 f"Hello {contractor_name},\n\n"
                 f"Great news! Your Contractor account on Road Health AI has been approved by the administrator.\n\n"
-                f"You can now log in at: http://localhost:5173/login\n\n"
+                f"You can now log in at: {FRONTEND_URL.rstrip('/')}/login\n\n"
                 f"— Road Health AI Team"
             )
         else:
@@ -1959,7 +1959,7 @@ def _send_welcome_contractor_email_async(email: str, full_name: str, plain_passw
         subject = "Welcome to Road Health AI - Contractor Account Created"
         body = (
             f"You have been added as a Contractor on Road Health AI.\n"
-            f"Login at http://localhost:5173/login\n"
+            f"Login at {FRONTEND_URL.rstrip('/')}/login\n"
             f"Email: {email}\n"
             f"Password: {plain_password}\n"
         )

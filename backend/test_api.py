@@ -17,6 +17,11 @@ def test_api_pipeline():
     assert resp.status_code == 200
     assert resp.json()["status"] == "healthy"
 
+    # 1b. Authenticate as admin (provisioned on startup)
+    login_resp = client.post("/auth/login", json={"email": "kauteshantanu80@gmail.com", "password": "Admin@2026"})
+    assert login_resp.status_code == 200, f"Login failed: {login_resp.text}"
+    headers = {"Authorization": f"Bearer {login_resp.json()['access_token']}"}
+
     # 2. Analyze damaged road image
     sample_img = Path("../21431547/RDD2022_released_through_CRDDC2022/RDD2022/Czech/train/images/Czech_000000.jpg")
     if not sample_img.is_file():
@@ -27,7 +32,7 @@ def test_api_pipeline():
     with open(sample_img, "rb") as f:
         files = {"file": ("road_surface.jpg", f, "image/jpeg")}
         data = {"conf_threshold": "0.40"}
-        analyze_resp = client.post("/analyze", files=files, data=data)
+        analyze_resp = client.post("/analyze", files=files, data=data, headers=headers)
 
     print("[2] POST /analyze ->", analyze_resp.status_code)
     assert analyze_resp.status_code == 200
@@ -55,7 +60,7 @@ def test_api_pipeline():
 
     with open(clean_img_path, "rb") as f:
         files = {"file": ("clean_road.jpg", f, "image/jpeg")}
-        clean_resp = client.post("/analyze", files=files)
+        clean_resp = client.post("/analyze", files=files, headers=headers)
 
     print("[3] POST /analyze (Clean Road) ->", clean_resp.status_code)
     assert clean_resp.status_code == 200
@@ -67,14 +72,14 @@ def test_api_pipeline():
     assert len(clean_data["detections"]) == 0
 
     # 4. History endpoint
-    hist_resp = client.get("/history")
+    hist_resp = client.get("/history", headers=headers)
     print("[4] GET /history ->", hist_resp.status_code, f"({len(hist_resp.json())} records returned)")
     assert hist_resp.status_code == 200
     records = hist_resp.json()
     assert len(records) >= 2
 
     # 5. Fetch single record
-    single_resp = client.get(f"/analyses/{result['id']}")
+    single_resp = client.get(f"/analyses/{result['id']}", headers=headers)
     print("[5] GET /analyses/{id} ->", single_resp.status_code)
     assert single_resp.status_code == 200
     assert single_resp.json()["id"] == result["id"]

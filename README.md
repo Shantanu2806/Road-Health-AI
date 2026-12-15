@@ -1,4 +1,4 @@
-# 🛣️ Road Health AI — Autonomous Road Damage Assessment & Governance Platform
+# Road Health AI — Autonomous Road Damage Assessment & Maintenance Governance Platform
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18.0+-61DAFB.svg?style=flat-square&logo=react&logoColor=black)](https://react.dev)
@@ -9,353 +9,190 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-GIS_Mapping-199900.svg?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com)
 [![SQLite](https://img.shields.io/badge/SQLite-ACID_Database-003B57.svg?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org)
 
-An end-to-end, deep learning-powered infrastructure management platform engineered for automated road pavement distress detection, quantitative health scoring based on the international **RDD2022** taxonomy, live field camera geo-tagging, interactive GIS mapping, and automated territorial contractor alert dispatch.
+An end-to-end, deep learning-powered municipal infrastructure management platform engineered for automated pavement distress detection, quantitative road health scoring aligned with the international **RDD2022** taxonomy, live field camera geo-tagging, interactive GIS mapping, automated maintenance ticketing, and territorial contractor dispatch.
 
 ---
 
-## 📑 Table of Contents
-- [Executive Overview](#-executive-overview)
-- [System Architecture](#-system-architecture)
-- [Core Features & Innovations](#-core-features--innovations)
-- [Pavement Defect Taxonomy](#-pavement-defect-taxonomy)
-- [Mathematical Scoring Engine](#-mathematical-scoring-engine)
-- [Multi-Tier Role & Governance Model](#-multi-tier-role--governance-model)
-- [Territorial Contractor Routing & Alert System](#-territorial-contractor-routing--alert-system)
-- [Relational Database Schema](#-relational-database-schema)
-- [RESTful API Catalog](#-restful-api-catalog)
-- [Quickstart Installation Guide](#-quickstart-installation-guide)
-- [Automated Verification & Testing](#-automated-verification--testing)
-- [License](#-license)
+## Table of Contents
+
+- [Executive Overview](#executive-overview)
+- [System Architecture](#system-architecture)
+- [Core Capabilities](#core-capabilities)
+- [Pavement Defect Taxonomy & Scoring Methodology](#pavement-defect-taxonomy--scoring-methodology)
+- [Maintenance Ticket Lifecycle & Territorial Dispatch](#maintenance-ticket-lifecycle--territorial-dispatch)
+- [Role-Based Governance Model](#role-based-governance-model)
+- [Data Architecture Overview](#data-architecture-overview)
+- [API Endpoint Directory](#api-endpoint-directory)
+- [Deployment & Setup Overview](#deployment--setup-overview)
+- [Verification & Quality Assurance](#verification--quality-assurance)
+- [License](#license)
 
 ---
 
-## 🔭 Executive Overview
+## Executive Overview
 
-Traditional municipal pavement monitoring relies on manual visual surveys—a method hindered by inspector subjectivity, delayed repair cycles, paper-based contractor assignment, and complete lack of citizen visibility.
+Conventional municipal road monitoring depends on manual visual inspections—a slow, subjective process characterized by delayed repair cycles, fragmented contractor coordination, and limited public transparency.
 
-**Road Health AI** resolves these operational bottlenecks through:
-1. **Real-Time Computer Vision:** Detects cracks, alligator cracking, and potholes using a high-speed YOLOv8 deep learning vision pipeline.
-2. **Transparent Mathematical Scoring:** Translates detected defect counts, structural severity weights, and pixel coverage into an explainable **0–100 Road Health Score**.
-3. **Live Camera & Automated IO Tagging:** Captures live pavement photos from mobile/webcam and permanently stamps GPS coordinates, reverse geocoded street addresses, and timestamps directly onto the image canvas.
-4. **Hierarchical Territorial Dispatching:** Automatically routes high-severity repair alerts to the exact contractor responsible for that municipal ward or neighborhood.
-5. **Interactive GIS Damage Map:** Visualizes municipal road health across geographic zones with color-coded condition pins.
+**Road Health AI** modernizes road infrastructure governance through an integrated workflow:
 
----
-
-## 🏛️ System Architecture
-
-```
-                                  USER INTERFACE (React 18 + Vite SPA)
-     ┌───────────────────────────┬──────────────────────────┬──────────────────────────┐
-     │  Citizen Portal (Upload)  │ Contractor Dashboard     │  Admin Governance Portal │
-     │  - Live Camera & IO Tag   │ - Area Repair Queue      │  - Contractor Approvals  │
-     │  - Before/After Slider    │ - Service Jurisdiction   │  - Global Audit Trail    │
-     │  - GIS Damage Map         │ - Status Tracking        │  - Email Dispatch Logs   │
-     └─────────────┬─────────────┴────────────┬─────────────┴────────────┬─────────────┘
-                   │                          │                          │
-                   ▼                          ▼                          ▼
-                                 RESTful API GATEWAY (FastAPI / Uvicorn)
-     ┌─────────────────────────────────────────────────────────────────────────────────┐
-     │  - JWT Bearer Authentication & PBKDF2 / BCrypt Password Security                │
-     │  - Out-of-Domain Asphalt Surface Verification Classifier                        │
-     │  - Dual YOLOv8 Deep Learning Inference Engine (Torchvision / Ultralytics)       │
-     │  - Deterministic Road Health & Damage Index (DI) Scoring Core                   │
-     │  - Reverse Geocoding Service (OpenStreetMap Nominatim Engine)                   │
-     │  - 4-Tier Territorial Contractor Matching & TLS SMTP Alert Dispatcher           │
-     └─────────────────────────┬───────────────────────────────┬───────────────────────┘
-                               │                               │
-                               ▼                               ▼
-                      RELATIONAL DATABASE            PERSISTENT DISK STORAGE
-                    ┌─────────────────────┐       ┌───────────────────────────┐
-                    │ SQLite / SQLAlchemy │       │ - Raw Image Uploads       │
-                    │ - users             │       │ - Annotated Bounding Box  │
-                    │ - analyses          │       │   Visualizations          │
-                    │ - email_logs        │       │ - YOLOv8 Neural Weights   │
-                    └─────────────────────┘       └───────────────────────────┘
-```
+1. **Automated Computer Vision Inspection:** Detects longitudinal cracks, transverse cracks, alligator cracking, and potholes using a dual YOLOv8 deep learning inference pipeline.
+2. **Explainable Health Scoring:** Converts detected defect counts, structural severity weights, and surface coverage into a transparent **0–100 Road Health Score** with categorical condition tiers.
+3. **Live Field Capture with IO Tagging:** Captures live pavement imagery directly from mobile or desktop cameras and permanently embeds GPS coordinates, reverse-geocoded street addresses, and timestamps onto the image.
+4. **End-to-End Maintenance Ticketing:** Automatically generates prioritized maintenance work orders for damaged roads, detects nearby duplicate reports, routes tickets to matching regional contractors, and tracks repair proof through admin verification.
+5. **Interactive GIS Mapping & Official PDF Work Orders:** Visualizes city-wide road health on a color-coded Leaflet map and generates publication-ready PDF inspection reports for field teams.
 
 ---
 
-## 🚀 Core Features & Innovations
+## System Architecture
 
-### 1. Live Camera Field Capture with "IO Tag" Geo-Stamping
-- **WebRTC Camera Stream:** Direct real-time viewfinder in the browser with one-touch toggle between front and rear (`environment`) mobile cameras.
-- **Native Device Fallback:** Embedded hardware capture trigger for mobile operating systems with strict browser media permissions.
-- **Automated GPS & Address Locking:** Browser geolocation locks high-accuracy latitude and longitude down to 5 decimal places with OpenStreetMap Nominatim reverse geocoding.
-- **Permanent Canvas Watermark:** Stamps a high-contrast semi-transparent banner across the bottom 16% of the photo canvas with Road Health AI identification, formatted coordinates, street address, and live timestamp.
-- **Cross-Role Availability:** Available to Citizens (field reporting), Contractors (repair verification), and Admins (audits).
+The platform is structured into three decoupled layers communicating over RESTful JSON and multipart media endpoints:
 
-### 2. Deep Learning Pavement Distress Detection
-- **Dual YOLOv8 Model Architecture:** Single-stage convolutional detection localized by bounding box regression and defect classification trained on the international **RDD2022** benchmark.
-- **Out-of-Domain Asphalt Gatekeeper:** Validates image characteristics to guarantee that submitted photos represent genuine asphalt roadways before executing neural inference.
-- **Configurable Confidence Threshold:** Dynamic confidence slider (0.15 to 0.60) allowing operators to tune precision vs. recall.
+| Architectural Layer | Technology Stack | Primary Responsibilities |
+| :--- | :--- | :--- |
+| **Presentation Layer** | React 18, Vite, Tailwind CSS, Leaflet, Recharts | Citizen upload & live camera portal, before/after comparison slider, interactive GIS damage map, ticket tracking views, contractor repair queue, and admin governance dashboard. |
+| **Application & AI Gateway** | FastAPI, Uvicorn, Ultralytics YOLOv8, PyTorch, ReportLab | JWT authentication & Google OAuth, dual-model YOLOv8 inference with NMS merging, deterministic health scoring, automated ticket creation & duplicate detection, PDF work order generation, and async SMTP alerting. |
+| **Persistence & Storage** | SQLite, SQLAlchemy ORM, Local Static Storage | ACID-compliant relational storage for users, road analyses, maintenance tickets, repair submissions, status audit trails, and email logs alongside raw, annotated, repair, and PDF assets. |
 
-### 3. Interactive Before/After Split Slider
-- **Fidelity Comparison:** Dual-handle split slider on the results page allowing inspectors to drag horizontally across the image to inspect raw surface conditions against AI bounding box overlays.
-- **Tabbed Visualizer:** Switch between *Before/After Slider*, *Annotated Bounding Boxes*, and *Raw Road Imagery*.
+---
+
+## Core Capabilities
+
+### 1. Live Camera Field Capture & Geo-Tagging
+- **In-Browser Viewfinder:** Real-time WebRTC camera stream supporting instant switching between front and rear mobile cameras, with native device camera fallback.
+- **Automated Geolocation & Address Resolution:** Locks high-accuracy latitude and longitude coordinates and resolves street-level addresses via OpenStreetMap Nominatim reverse geocoding.
+- **Permanent Canvas Watermark:** Stamps Road Health AI branding, formatted GPS coordinates, resolved street address, and inspection timestamp onto the captured image before submission.
+
+### 2. Dual YOLOv8 Pavement Distress Detection
+- **Ensemble Detection Pipeline:** Combines a primary RDD2022-trained YOLOv8 model with a specialized pothole detector, unified via Non-Maximum Suppression (NMS) and containment-based box merging.
+- **Adjustable Confidence Threshold:** Allows inspectors to tune detection sensitivity between 0.15 and 0.60 depending on lighting and surface conditions.
+- **Interactive Visual Inspection:** Provides a drag-to-compare Before/After split slider alongside raw and annotated bounding-box views.
+
+### 3. Automated PDF Work Order Generation
+- **Official ReportLab Documents:** Produces single-page Road Damage Assessment & Work Order PDFs containing the overall health score, severity metrics, GPS coordinates, assigned contractor details, embedded YOLOv8 visual evidence, itemized defect inventory, and municipal repair directives.
 
 ### 4. Interactive GIS Road Damage Map
-- **Leaflet & React-Leaflet Integration:** Full-screen interactive map rendering geo-pinned inspection markers across city wards.
-- **Color-Coded Status Pins:** Green (*Good*), Yellow (*Fair*), Orange (*Poor*), and Red (*Critical*).
-- **Interactive Marker Popups:** Direct link to inspect detailed defect inventories and health score breakdowns.
+- **Public Spatial Visibility:** Renders geo-pinned road inspections across city zones using color-coded condition markers (*Good*, *Fair*, *Poor*, *Critical*).
+- **Privacy-Preserving Popups:** Displays road health metrics, defect counts, and timestamps without exposing reporter personal information.
 
-### 5. Multi-Tier Role-Based Governance (RBAC)
-- **Public Users:** Submit road photos, explore their own inspection history, and view the public damage map.
-- **Contractors:** Maintain service territory profiles (`service_state`, `service_city`, `service_area`), access prioritized repair queues, and receive regional damage alerts.
-- **Administrators:** Global management dashboard, contractor account verification (Approve / Reject / Revoke), inspection audit logs, and real-time SMTP delivery tracking.
-
-### 6. Self-Service Password Reset with OTP Email Verification
-- 3-step secure workflow: 6-digit numeric OTP generation &rarr; 10-minute expiry verification &rarr; salted password update with confirmation email.
+### 5. Self-Service Account & Password Recovery
+- **Multi-Channel Authentication:** Supports email/password sign-in, Google OAuth 2.0, and a 3-step OTP-verified password reset workflow with 10-minute token expiry.
 
 ---
 
-## 🏷️ Pavement Defect Taxonomy
+## Pavement Defect Taxonomy & Scoring Methodology
 
-The model detects and isolates four structural defect classes aligned with the international **Road Damage Dataset (RDD2022)**:
+### RDD2022 Defect Classes
 
-| Class Code | Defect Name | Structural Description | Severity Weight ($W_c$) |
+| Class Code | Defect Type | Structural Description | Severity Weight |
 | :---: | :--- | :--- | :---: |
-| **D00** | Longitudinal Crack | Cracks running parallel to the direction of vehicle travel; early sub-base settlement indicator. | **1.0** |
-| **D10** | Transverse Crack | Cracks traversing perpendicular to the roadway centerline; thermal contraction distress. | **1.2** |
-| **D20** | Alligator Crack | Interconnected polygonal fatigue cracking resembling reptile scales; structural base failure. | **2.0** |
-| **D40** | Pothole | Bowl-shaped structural cavities formed through water infiltration and asphalt displacement. | **2.5** |
+| **D00** | Longitudinal Crack | Cracks running parallel to traffic flow, indicating early sub-base settlement. | **1.0** |
+| **D10** | Transverse Crack | Cracks running perpendicular to the roadway centerline from thermal contraction. | **1.5** |
+| **D20** | Alligator Crack | Interconnected polygonal fatigue cracking caused by structural base failure. | **2.5** |
+| **D40** | Pothole | Bowl-shaped structural cavities caused by water infiltration and asphalt loss. | **3.0** |
+
+### Deterministic Scoring Formula
+
+1. **Damage Index (DI):** Sum of each detected defect's structural severity weight multiplied by its detection confidence.
+2. **Surface Coverage (%):** Total bounding-box pixel area divided by total image pixel area, expressed as a percentage and capped at 100%.
+3. **Road Health Score (0–100):** Calculated by deducting three times the Damage Index and 1.2 times the Surface Coverage percentage from 100, bounded between 0 and 100.
+
+### Condition Tiers & Severity Mapping
+
+| Health Score Range | Condition Tier | Damage Index Severity | Recommended Action |
+| :---: | :--- | :--- | :--- |
+| **81 – 100** | **Good** | Low (DI &lt; 5) | Routine periodic monitoring. |
+| **61 – 80** | **Fair** | Medium (5 &le; DI &le; 12) | Preventive surface sealing scheduled. |
+| **31 – 60** | **Poor** | High (DI &gt; 12) | Priority asphalt milling, patching, and auto-ticket dispatch. |
+| **0 – 30** | **Critical** | High (DI &gt; 12) | Immediate emergency structural intervention and work order creation. |
 
 ---
 
-## 📐 Mathematical Scoring Engine
+## Maintenance Ticket Lifecycle & Territorial Dispatch
 
-The platform calculates deterministic, explainable pavement health indices without black-box metrics:
+Every inspection scoring **60 or below** automatically generates a sequential maintenance ticket (e.g., *RH-2026-0001*) and enters a tracked governance workflow:
 
-### 1. Damage Index ($DI$)
-$$\text{Damage Index} = \sum_{i=1}^{N} W_{c_i} \times \text{Confidence}_i$$
-*Where $W_{c_i}$ represents the defect class structural severity weight and $\text{Confidence}_i \in [0, 1]$ represents detection certainty.*
-
-### 2. Surface Distress Coverage Percentage ($\text{Coverage \%}$)
-$$\text{Coverage \%} = \min\left(100.0, \frac{\sum_{i=1}^{N} (\text{bbox\_width}_i \times \text{bbox\_height}_i)}{\text{image\_width} \times \text{image\_height}} \times 100\right)$$
-
-### 3. Road Health Score ($0 - 100$)
-$$\text{Health Score} = \max\left(0.0, \min\left(100.0, 100.0 - (\text{DI} \times 3.0) - (\text{Coverage \%} \times 1.2)\right)\right)$$
-
-### 4. Categorical Condition Tiers
-
-| Health Score Range | Condition Tier | Severity Rating | Action Required |
-| :---: | :---: | :---: | :--- |
-| **80.0 – 100.0** | <span style="color:#16a34a; font-weight:bold;">Good</span> | Low | Routine periodic monitoring. |
-| **60.0 – 79.9** | <span style="color:#ca8a04; font-weight:bold;">Fair</span> | Medium | Preventive surface sealing scheduled. |
-| **30.0 – 59.9** | <span style="color:#ea580c; font-weight:bold;">Poor</span> | High | Priority asphalt milling and patching. |
-| **0.0 – 29.9** | <span style="color:#dc2626; font-weight:bold;">Critical</span> | High | Immediate emergency structural intervention. |
+1. **Auto-Creation & Priority Assignment:** Assigns *Critical* (0–30), *High* (31–45), or *Medium* (46–60) priority, upgrading one tier when the Damage Index exceeds 15, and records a human-readable priority rationale.
+2. **Spatial Duplicate Detection:** Uses Haversine distance calculations to flag open tickets within 50 meters and 30 days, enabling administrators to merge duplicate reports.
+3. **4-Tier Territorial Contractor Matching:** Matches normalized inspection addresses (including Devanagari transliteration for regional localities) against contractor jurisdictions in priority order: **Specific Area Match**, **City Match**, **State Match**, and **Global Active Contractors**.
+4. **Full Work Order Lifecycle:** Progresses through *Reported* &rarr; *Verified* &rarr; *Assigned* (with deadline and road importance) &rarr; *In Progress* &rarr; *Repair Submitted* (with after-repair photo proof) &rarr; *Resolved* (or *Rejected* for rework).
+5. **Automated Notifications & Overdue Tracking:** Dispatches HTML email alerts with attached PDF work orders, tracks overdue deadlines, and logs every transmission in the audit trail.
 
 ---
 
-## 👥 Multi-Tier Role & Governance Model
+## Role-Based Governance Model
 
-| Capability | Public User | Approved Contractor | Municipal Administrator |
+| Platform Capability | Public User | Approved Contractor | Municipal Administrator |
 | :--- | :---: | :---: | :---: |
-| Capture via Camera & Geo-Tag | ✅ | ✅ | ✅ |
-| Upload & Run Assessment | ✅ | ✅ | ✅ |
-| View Own Inspection History | ✅ | ✅ | ✅ |
-| View Global Municipal Audits | ❌ | ✅ | ✅ |
-| Interactive GIS Damage Map | ✅ | ✅ | ✅ |
-| Configure Service Jurisdiction | ❌ | ✅ | ❌ |
-| Priority Repair Task Queue | ❌ | ✅ | ✅ |
-| Receive Targeted Area Alerts | ❌ | ✅ | ✅ (All areas) |
-| On-Demand Contractor Resend | ❌ | ❌ | ✅ |
-| Approve / Reject Contractors | ❌ | ❌ | ✅ |
-| Audit Email Dispatch Logs | ❌ | ❌ | ✅ |
+| Live Camera Capture & Geo-Tagging | Yes | Yes | Yes |
+| Road Image Upload & AI Assessment | Yes | Yes | Yes |
+| Own Inspection History & Reports | Yes | Yes | Yes |
+| System-Wide Inspection Audits | No | Yes | Yes |
+| Public GIS Road Damage Map | Yes | Yes | Yes |
+| Territorial Service Profile Management | No | Yes | No |
+| Assigned Repair Queue & Proof Submission | No | Yes | Yes |
+| Ticket Verification, Assignment & Merging | No | No | Yes |
+| Contractor Account Approval & Provisioning | No | No | Yes |
+| Maintenance Analytics & CSV Export | No | No | Yes |
+| SMTP Diagnostics & Email Dispatch Audit | No | No | Yes |
 
 ---
 
-## 📍 Territorial Contractor Routing & Alert System
+## Data Architecture Overview
 
-When an inspection yields actionable damage (Score $\le 60$ or Fair condition with defects), the backend initiates an automated alert dispatch workflow:
+The relational SQLite database organizes operational data across six core tables:
 
-```
-                      INCOMING ROAD ASSESSMENT WITH DAMAGE
-                                        │
-                                        ▼
-                   [ Step 1: Normalize Location Address ]
-               Extract State, City, and Sub-city Area Tokens
-                                        │
-                                        ▼
-             [ Step 2: Match Active Contractors in Database ]
-                     Tier 1: Specific Area Match (e.g. Swargate)
-                     Tier 2: City Match Fallback (e.g. Pune)
-                     Tier 3: State Match Fallback (e.g. Maharashtra)
-                     Tier 4: Global Active Contractors
-                                        │
-                                        ▼
-                     [ Step 3: Build Recipient Dispatch List ]
-               Area Contractor(s)  +  All Municipal Administrators
-                                        │
-                                        ▼
-                   [ Step 4: Dispatch TLS SMTP HTML Email ]
-              Detailed Metrics + Defect Breakdown + Attached Photo
-                                        │
-                                        ▼
-                     [ Step 5: Log to `email_logs` Table ]
-```
-
-- **Devanagari Transliteration:** Automatically matches transliterated Marathi/Hindi area names (e.g., *स्वारगेट* &rarr; *Swargate*, *कात्रज* &rarr; *Katraj*).
-- **Test Domain Guard:** Simulates delivery for `@test.com` addresses in test suites, preventing Gmail SMTP rate limits and avoiding spamming real inboxes.
+| Table Name | Purpose & Key Stored Information |
+| :--- | :--- |
+| **users** | Stores user, contractor, and admin accounts, bcrypt password hashes, approval/OTP verification state, and contractor service jurisdictions (state, city, area). |
+| **analyses** | Records each road inspection with timestamps, GPS coordinates, location names, original/annotated image paths, JSON defect detections, and health scores. |
+| **maintenance_tickets** | Tracks sequential work order IDs, priority levels, contractor assignments, deadlines, road importance, duplicate links, and overdue notification flags. |
+| **repair_submissions** | Stores contractor-uploaded post-repair photographs, completion notes, and administrator approval or rejection decisions. |
+| **ticket_status_history** | Maintains an immutable audit log of every ticket status transition, timestamp, responsible actor, and review notes. |
+| **email_logs** | Audits all automated damage alerts, ticket notifications, and password reset emails with delivery status and diagnostic details. |
 
 ---
 
-## 🗄️ Relational Database Schema
+## API Endpoint Directory
 
-The SQLite relational database (`backend/road_health.db`) is structured into three primary tables:
-
-### 1. `users` Table
-```sql
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email VARCHAR UNIQUE NOT NULL,
-    password_hash VARCHAR,
-    full_name VARCHAR NOT NULL,
-    role VARCHAR NOT NULL DEFAULT 'user',
-    is_active BOOLEAN NOT NULL DEFAULT 1,
-    is_approved BOOLEAN NOT NULL DEFAULT 1,
-    service_state VARCHAR,
-    service_city VARCHAR,
-    service_area VARCHAR,
-    reset_otp_code VARCHAR,
-    reset_otp_expires_at DATETIME,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-### 2. `analyses` Table
-```sql
-CREATE TABLE analyses (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER REFERENCES users(id),
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-    latitude FLOAT,
-    longitude FLOAT,
-    location_name VARCHAR,
-    original_image_path VARCHAR NOT NULL,
-    annotated_image_path VARCHAR NOT NULL,
-    detections JSON NOT NULL,
-    damage_index FLOAT NOT NULL,
-    coverage_pct FLOAT NOT NULL,
-    severity VARCHAR NOT NULL,
-    road_health_score FLOAT NOT NULL,
-    condition_label VARCHAR NOT NULL
-);
-```
-
-### 3. `email_logs` Table
-```sql
-CREATE TABLE email_logs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-    recipient VARCHAR NOT NULL,
-    subject VARCHAR NOT NULL,
-    status VARCHAR NOT NULL,
-    error_message VARCHAR,
-    analysis_id INTEGER REFERENCES analyses(id)
-);
-```
+| Category | Method & Route | Access Level | Summary |
+| :--- | :--- | :--- | :--- |
+| **System** | GET `/health` | Public | Returns service health status and API version. |
+| **Auth** | POST `/auth/register`, POST `/auth/login`, GET `/auth/me` | Public / Auth | Account registration (with contractor approval flow), JWT login, and profile retrieval. |
+| **OAuth & Recovery** | GET `/auth/google`, POST `/auth/forgot-password`, POST `/auth/reset-password` | Public | Google OAuth 2.0 sign-in and 3-step OTP password reset workflow. |
+| **Inspections** | POST `/analyze`, GET `/history`, GET `/analyses/{id}` | Authenticated | Runs AI road damage assessment, lists role-scoped history, and retrieves single reports. |
+| **Alerts & Map** | POST `/analyses/{id}/resend-alert`, GET `/map/markers` | Auth / Public | Manually re-dispatches damage alerts and serves privacy-safe GIS map pins. |
+| **Contractor** | PUT `/contractor/profile`, GET `/contractor/dashboard-data` | Contractor / Admin | Updates territorial service area and retrieves prioritized repair queues. |
+| **Tickets** | GET `/tickets`, GET `/tickets/{id}`, POST `/tickets/{id}/verify`, POST `/tickets/{id}/assign` | Role-Scoped | Lists, inspects, verifies, and assigns maintenance work orders to contractors. |
+| **Repairs** | POST `/tickets/{id}/start`, POST `/tickets/{id}/submit-repair`, POST `/tickets/{id}/approve-repair`, POST `/tickets/{id}/reject-repair` | Contractor / Admin | Manages field work start, after-repair photo submission, and admin verification. |
+| **Ticket Ops** | POST `/tickets/{id}/reopen`, POST `/tickets/{id}/merge`, GET `/admin/tickets/overdue`, GET `/admin/tickets/summary`, GET `/admin/tickets/export-csv` | Admin | Reopens or merges duplicate tickets, monitors overdue items, and exports CSV reports. |
+| **Admin** | GET `/admin/stats`, GET `/admin/users`, POST `/admin/users/{id}/toggle-status`, GET `/admin/contractors`, POST `/admin/add-contractor`, GET `/admin/email-logs`, POST `/admin/test-smtp` | Admin | System analytics, user/contractor governance, direct contractor provisioning, and SMTP testing. |
 
 ---
 
-## 🔌 RESTful API Catalog
-
-| Method | Endpoint | Access Level | Description |
-| :---: | :--- | :---: | :--- |
-| `GET` | `/health` | Public | System health check and API version response. |
-| `POST` | `/auth/register` | Public | User / contractor registration with role and service area. |
-| `POST` | `/auth/login` | Public | Credential verification returning JWT bearer token. |
-| `GET` | `/auth/me` | Authenticated | Current user profile and permission details. |
-| `POST` | `/auth/forgot-password/request-otp` | Public | Dispatches 6-digit password reset OTP to email. |
-| `POST` | `/auth/forgot-password/verify-otp` | Public | Verifies OTP validity within 10-minute window. |
-| `POST` | `/auth/forgot-password/reset` | Public | Sets new password and sends confirmation email. |
-| `POST` | `/analyze` | Authenticated | Submits road image + GPS coordinates for AI assessment. |
-| `GET` | `/history` | Authenticated | Fetches inspection history (role-isolated). |
-| `GET` | `/analyses/{id}` | Authenticated | Retrieves detailed single assessment report. |
-| `POST` | `/analyses/{id}/resend-alert` | Admin | Manually triggers damage alert dispatch. |
-| `GET` | `/map/markers` | Public | Returns geo-pinned inspection coordinates for Leaflet map. |
-| `GET` | `/contractor/dashboard-data` | Contractor / Admin | Priority repair queue sorted by urgency. |
-| `PUT` | `/contractor/profile` | Contractor | Updates contractor territorial jurisdiction. |
-| `GET` | `/admin/stats` | Admin Only | System-wide performance and damage analytics. |
-| `GET` | `/admin/contractors` | Admin Only | List of contractors with approval management. |
-| `PUT` | `/admin/contractors/{id}/approve` | Admin Only | Approves, rejects, or revokes contractor credentials. |
-| `GET` | `/admin/email-logs` | Admin Only | Audits all historical email dispatch transmissions. |
-
----
-
-## 🛠️ Quickstart Installation Guide
+## Deployment & Setup Overview
 
 ### Prerequisites
-- **Python 3.10+**
-- **Node.js 18+ & npm**
-- **Git**
+- **Python 3.10+** for the FastAPI backend and PyTorch/Ultralytics YOLOv8 inference engine.
+- **Node.js 18+ and npm** for the React + Vite frontend application.
+- **Environment Configuration:** Copy the backend environment example file to configure the JWT secret key, optional Google OAuth credentials, and Gmail SMTP App Password for live email notifications.
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/Shantanu2806/Road-Health-AI.git
-cd Road-Health-AI
-```
-
-### 2. Backend Setup
-```bash
-cd backend
-
-# Create and activate a virtual environment
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment variables
-cp .env.example .env
-# Edit .env with your JWT secret and Gmail SMTP credentials if enabling email alerts
-
-# Start the FastAPI server
-python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
-```
-*Backend API will be running at [http://127.0.0.1:8000](http://127.0.0.1:8000) with interactive documentation at `/docs`.*
-
-### 3. Frontend Setup
-```bash
-# Open a new terminal in the project root
-cd frontend
-
-# Install npm packages
-npm install
-
-# Start Vite development server
-npm run dev
-```
-*Frontend application will be accessible at [http://localhost:5173](http://localhost:5173).*
+### Running the Application
+1. **Backend Service:** Install the Python dependencies listed in the backend requirements file and launch the FastAPI application with Uvicorn on port 8000. Interactive OpenAPI documentation is available at `/docs`.
+2. **Frontend Application:** Install the Node dependencies inside the frontend directory and start the Vite development server on port 5173 (or build the production bundle into static assets).
 
 ---
 
-## 🧪 Automated Verification & Testing
+## Verification & Quality Assurance
 
-The repository includes comprehensive automated test suites covering all architectural layers:
+The repository includes automated unit, API, and end-to-end integration test suites:
 
-```bash
-# Run backend scoring engine unit tests
-cd backend
-python -m pytest test_scoring.py -v
-
-# Run full system integration tests (Auth, Routing, Email, API)
-python test_new_features.py
-```
-
-### Frontend Production Validation
-```bash
-cd frontend
-npm run build
-```
-*Compiles the single-page application into optimized static assets in `dist/` with zero errors.*
+- **Scoring Engine Unit Tests:** Verifies damage index, coverage capping, severity classification, and score clipping bounds.
+- **FastAPI Pipeline Integration Tests:** Validates health checks, authenticated image analysis, zero-damage handling, and history retrieval.
+- **Maintenance & Assignment E2E Suites:** Tests auto-ticket creation, territorial contractor matching, work order assignment, repair proof submission, admin approval, duplicate merging, and CSV export.
+- **Frontend Production Build:** Verified clean compilation via Vite with zero bundling errors.
 
 ---
 
-## 📄 License
+## License
 
-This project is licensed under the [MIT License](LICENSE) — see the LICENSE file for details.
+This project is licensed under the **MIT License** — see the repository license file for full details.

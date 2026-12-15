@@ -195,6 +195,11 @@ class TicketResponse(BaseModel):
     assigned_contractor_area: Optional[str] = None
     assigned_contractor_city: Optional[str] = None
     assigned_contractor_state: Optional[str] = None
+    suggested_contractor_id: Optional[int] = None
+    suggested_contractor_name: Optional[str] = None
+    suggested_contractor_email: Optional[str] = None
+    suggested_contractor_area: Optional[str] = None
+    suggested_contractor_city: Optional[str] = None
     deadline: Optional[str] = None
     is_overdue: bool = False
     complaint_age_hours: float = 0.0
@@ -294,7 +299,9 @@ class MaintenanceSummaryResponse(BaseModel):
 
 
 class TicketMergeRequest(BaseModel):
-    merge_into_ticket_id: str
+    merge_into_ticket_id: Optional[str] = None
+    target_ticket_id: Optional[str] = None
+    source_ticket_id: Optional[str] = None
     reason: Optional[str] = None
 
 

@@ -9,6 +9,7 @@ Features:
 """
 
 import os
+import re
 import io
 import csv
 import uuid
@@ -1535,6 +1536,7 @@ def get_admin_system_stats(
         analysis_count = db.query(Analysis).filter(Analysis.user_id == c.id).count()
         c_dict = c.to_dict()
         c_dict["analysis_count"] = analysis_count
+        contractors_data.append(c_dict)
     # Ticket tracking stats
     now = datetime.now().astimezone()
     overdue_count = (
@@ -2163,7 +2165,7 @@ def _check_and_notify_overdue_tickets(db: Session):
                 contractor_name=t.assigned_contractor.full_name or "Contractor",
                 ticket_id=t.ticket_id,
                 title=t.title,
-                original_deadline=deadline_str,
+                deadline=deadline_str,
                 days_overdue=days_overdue,
                 db_session_factory=SessionLocal,
             )

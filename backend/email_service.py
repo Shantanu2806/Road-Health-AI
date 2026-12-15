@@ -1445,27 +1445,32 @@ def send_ticket_assigned_user_email(
 
 
 def send_overdue_warning_email(contractor_email: str, contractor_name: str = "Contractor", ticket_id: str = "", deadline: str = "", days_overdue: float = 0.0, **kwargs):
+    dl_str = deadline or kwargs.get("original_deadline", "")
     subject = f"OVERDUE: Ticket {ticket_id} past deadline"
     body = (
         f"ATTENTION: Ticket {ticket_id} is overdue.\n\n"
         f"Contractor: {contractor_name}\n"
-        f"Original Deadline: {deadline}\n"
+        f"Original Deadline: {dl_str}\n"
         f"Days Overdue: {days_overdue:.1f} day(s)\n\n"
         f"Please update the ticket status or submit repair proof immediately."
     )
     threading.Thread(target=_send_ticket_email_sync, args=(contractor_email, subject, body), daemon=True).start()
 
 
-def send_repair_submitted_admin_email(admin_email: str, ticket_id: str = "", contractor_name: str = "Contractor", notes: str = "", before_img: str = "", after_img: str = "", **kwargs):
+def send_repair_submitted_admin_email(admin_email: str = "", ticket_id: str = "", contractor_name: str = "Contractor", notes: str = "", before_img: str = "", after_img: str = "", **kwargs):
+    target_admin = (admin_email or "").strip() or EMAIL_SENDER
+    c_notes = notes or kwargs.get("contractor_notes", "")
+    b_img = before_img or kwargs.get("before_image_path", "")
+    a_img = after_img or kwargs.get("after_image_path", "")
     subject = f"Repair Submitted for Review: {ticket_id}"
     body = (
         f"A repair proof has been submitted by contractor {contractor_name} for ticket {ticket_id}.\n\n"
-        f"Contractor Notes: {notes or 'No notes provided'}\n"
-        f"Before Image: {before_img or 'N/A'}\n"
-        f"After Image: {after_img or 'N/A'}\n\n"
+        f"Contractor Notes: {c_notes or 'No notes provided'}\n"
+        f"Before Image: {b_img or 'N/A'}\n"
+        f"After Image: {a_img or 'N/A'}\n\n"
         f"Please review and verify the submission in the admin dashboard."
     )
-    threading.Thread(target=_send_ticket_email_sync, args=(admin_email, subject, body), daemon=True).start()
+    threading.Thread(target=_send_ticket_email_sync, args=(target_admin, subject, body), daemon=True).start()
 
 
 def send_repair_approved_contractor_email(contractor_email: str, ticket_id: str = "", **kwargs):

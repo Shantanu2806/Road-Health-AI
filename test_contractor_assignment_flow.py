@@ -29,8 +29,10 @@ def run_test():
     print("2. Citizen User logged in successfully.")
 
     # 3. Submit Inspection for Mumbai/Thane area (Tanvi's area)
-    # Using sample image
-    img_path = "sample_pothole.jpg"
+    # Using sample damaged road image
+    img_path = "21431547/RDD2022_released_through_CRDDC2022/RDD2022/India/train/images/India_000323.jpg"
+    if not os.path.exists(img_path):
+        img_path = "sample_pothole.jpg"
     if not os.path.exists(img_path):
         # find any image in uploads or root
         import glob

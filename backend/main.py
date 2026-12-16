@@ -161,6 +161,101 @@ def _provision_admin_account():
 
 
 _provision_admin_account()
+
+
+def _provision_default_contractors():
+    """
+    Startup function: ensures core regional contractors (and any emails in CONTRACTOR_EMAIL)
+    exist with role='contractor', is_active=True, is_approved=True, and territorial metadata.
+    """
+    default_contractors = [
+        {
+            "email": "aniketbedwal90@gmail.com",
+            "full_name": "Aniket Bedwal",
+            "service_area": "Swarget",
+            "service_city": "Pune",
+            "service_state": "Maharashtra",
+        },
+        {
+            "email": "shyamaldope2007@gmail.com",
+            "full_name": "Shyamal Dope",
+            "service_area": "Katraj",
+            "service_city": "Pune",
+            "service_state": "Maharashtra",
+        },
+        {
+            "email": "tanvisalagare38@gmail.com",
+            "full_name": "Tanvi Salagare",
+            "service_area": "thane",
+            "service_city": "Mumbai",
+            "service_state": "Maharashtra",
+        },
+    ]
+
+    env_emails = [
+        e.strip().lower()
+        for e in os.getenv("CONTRACTOR_EMAIL", "").split(",")
+        if e.strip() and "@" in e
+    ]
+    known_emails = {c["email"] for c in default_contractors}
+    for e in env_emails:
+        if e not in known_emails and e != ADMIN_EMAIL and not e.endswith("@test.com") and not e.endswith("@example.com"):
+            default_contractors.append({
+                "email": e,
+                "full_name": e.split("@")[0].replace(".", " ").title(),
+                "service_area": None,
+                "service_city": None,
+                "service_state": None,
+            })
+
+    db = SessionLocal()
+    try:
+        for c in default_contractors:
+            existing = db.query(User).filter(User.email == c["email"]).first()
+            if not existing:
+                db.add(User(
+                    email=c["email"],
+                    password_hash=hash_password("Contractor@2026"),
+                    full_name=c["full_name"],
+                    role=UserRole.CONTRACTOR,
+                    is_active=True,
+                    is_approved=True,
+                    otp_verified=True,
+                    service_area=c["service_area"],
+                    service_city=c["service_city"],
+                    service_state=c["service_state"],
+                    created_at=datetime.now().astimezone(),
+                ))
+            else:
+                changed = False
+                if existing.role != UserRole.CONTRACTOR:
+                    existing.role = UserRole.CONTRACTOR
+                    changed = True
+                if not existing.is_approved:
+                    existing.is_approved = True
+                    changed = True
+                if not existing.is_active:
+                    existing.is_active = True
+                    changed = True
+                if c["service_area"] and not existing.service_area:
+                    existing.service_area = c["service_area"]
+                    changed = True
+                if c["service_city"] and not existing.service_city:
+                    existing.service_city = c["service_city"]
+                    changed = True
+                if c["service_state"] and not existing.service_state:
+                    existing.service_state = c["service_state"]
+                    changed = True
+                if changed:
+                    db.commit()
+        db.commit()
+    except Exception as e:
+        print(f"[STARTUP] Contractor provisioning error: {e}")
+    finally:
+        db.close()
+
+
+_provision_default_contractors()
 sync_contractor_emails_to_env()
 
 # Setup directories for static storage
@@ -881,13 +976,27 @@ async def google_oauth_callback(
     if not google_email:
         raise HTTPException(status_code=400, detail="Google account has no associated email address.")
 
+    env_contractor_emails = {
+        e.strip().lower()
+        for e in os.getenv("CONTRACTOR_EMAIL", "").split(",")
+        if e.strip()
+    }
     user = db.query(User).filter(User.email == google_email).first()
 
     if not user:
         # Create new user
-        assigned_role = UserRole.ADMIN if google_email == ADMIN_EMAIL else (
-            UserRole.CONTRACTOR if state == "contractor" else UserRole.USER
-        )
+        if google_email == ADMIN_EMAIL:
+            assigned_role = UserRole.ADMIN
+            approved = True
+        elif google_email in env_contractor_emails:
+            assigned_role = UserRole.CONTRACTOR
+            approved = True
+        elif state == "contractor":
+            assigned_role = UserRole.CONTRACTOR
+            approved = False
+        else:
+            assigned_role = UserRole.USER
+            approved = True
 
         user = User(
             email=google_email,
@@ -895,25 +1004,44 @@ async def google_oauth_callback(
             google_id=google_id,
             role=assigned_role,
             is_active=True,
+            is_approved=approved,
             created_at=datetime.now().astimezone(),
         )
         db.add(user)
         db.commit()
         db.refresh(user)
     else:
-        # Update google_id if newly linked
+        changed = False
+        if google_email == ADMIN_EMAIL and user.role != UserRole.ADMIN:
+            user.role = UserRole.ADMIN
+            user.is_approved = True
+            changed = True
+        elif google_email in env_contractor_emails and user.role != UserRole.CONTRACTOR:
+            user.role = UserRole.CONTRACTOR
+            user.is_approved = True
+            changed = True
         if not user.google_id:
             user.google_id = google_id
+            changed = True
+        if changed:
             db.commit()
+            db.refresh(user)
 
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account has been deactivated.")
+
+    if user.role == UserRole.CONTRACTOR and not user.is_approved:
+        from urllib.parse import quote
+        err_msg = quote("Your contractor account is pending admin approval.")
+        return RedirectResponse(url=f"{FRONTEND_URL.rstrip('/')}/login?error={err_msg}")
 
     # Issue JWT
     jwt_token = create_access_token({"sub": user.email, "role": user.role, "user_id": user.id})
 
     # Redirect to frontend callback route with JWT
-    redirect_target = f"{FRONTEND_URL}/auth/callback?token={jwt_token}&role={user.role}&name={user.full_name}"
+    from urllib.parse import quote
+    encoded_name = quote(user.full_name or "User")
+    redirect_target = f"{FRONTEND_URL.rstrip('/')}/auth/callback?token={jwt_token}&role={user.role}&name={encoded_name}"
     return RedirectResponse(url=redirect_target)
 
 

@@ -81,7 +81,7 @@ export function AuthProvider({ children }) {
     window.location.href = `${BACKEND_BASE_URL}/auth/google?role=${encodeURIComponent(role)}`;
   };
 
-  const setGoogleAuthSession = (authToken, role, name) => {
+  const setGoogleAuthSession = async (authToken, role, name) => {
     setApiAuthToken(authToken);
     setToken(authToken);
     setUser({
@@ -90,6 +90,16 @@ export function AuthProvider({ children }) {
       role: role || "user",
       is_active: true,
     });
+    try {
+      const res = await apiClient.get("/auth/me", {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (res.data) {
+        setUser(res.data);
+      }
+    } catch {
+      // Keep fallback session metadata if /auth/me fails
+    }
   };
 
   const logout = () => {
